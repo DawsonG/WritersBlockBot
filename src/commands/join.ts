@@ -11,12 +11,19 @@ export const data = new SlashCommandBuilder()
     );
 
 export async function execute(interaction: ChatInputCommandInteraction, db: Database) {
-    const usc = new UserStatisticsController(db);
-    const startTime = new Date();
+    // const sprintController = new SprintsController(db);
+    const userStatisticsController = new UserStatisticsController(db);
 
-    usc.upsertRecord({
+    //const sprint = await sprintController.getSprintByChannelId(interaction.channelId, 'open');
+    //if (!sprint) {
+        //interaction.reply('No sprint to join.  You can start one with /sprint');
+        //return;
+    //}
+/*
+    await userStatisticsController.createRecord({
         user_id: interaction.user.id,
         word_count: 0,
-        sprints: JSON.stringify({ start: startTime }),
-    });
+        sprints: JSON.stringify([{ id: sprint.id! }]),
+    });*/
+    interaction.reply(`${interaction.user.displayName} has joined the sprint!`);
 }

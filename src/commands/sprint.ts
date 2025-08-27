@@ -1,7 +1,9 @@
-const wait = require('node:timers/promises').setTimeout;
+import { setTimeout as wait } from 'node:timers/promises';
 import { SlashCommandBuilder, ChatInputCommandInteraction  } from 'discord.js';
 import { Database } from 'sqlite';
 import { DateTime as dt } from 'luxon';
+
+import Sprint from '../models/Sprint';
 import SprintsController from '../controllers/Sprints';
 
 export const data = new SlashCommandBuilder()
@@ -17,21 +19,26 @@ export async function execute(interaction: ChatInputCommandInteraction, db: Data
     const start_time = dt.now().toJSDate();
     const end_time = dt.now().plus({ minutes: opts.length }).toJSDate();
 
-    const sprintController = new SprintsController(db);
-    sprintController.createSprint({
+    const sprint: Sprint = await Sprint.create({
         guild_id: interaction.guildId!,
         channel_id: interaction.channelId!,
         duration: opts.length,
         start_time,
         end_time
-    });
+    }, db);
 
     await interaction.deferReply();
     interaction.followUp(`The sprint will start in ${opts.delay} minutes! Type /join to to participate.`);
+    
     await wait(opts.delay * 60 * 1000);
+    
     interaction.followUp(`The Sprint is Starting!  I'll check-in in ${opts.length} minutes.`);
+    await sprint.startSprint();
+
     await wait(opts.length * 60 * 1000);
+    
     interaction.followUp('The sprint has ended!');
+    await sprint.endSprint();
 }
 
 function parseOptionsInput(input: string | null) {
